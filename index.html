@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Electrolysis Studio · 電解互動實驗室</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="warm-backdrop" aria-hidden="true">
+    <div class="warm-orb orb-1"></div>
+    <div class="warm-orb orb-2"></div>
+    <div class="warm-orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">⚡</div>
+        <div>
+          <h1 class="brand-title" data-i18n="appTitle">Electrolysis Studio</h1>
+          <p class="brand-subtitle" data-i18n="appSubtitle">See ions move, understand why, and balance electrons</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Learning Modes">
+        <button class="mode-tab active" data-mode="lab" role="tab" aria-selected="true">
+          <span class="tab-icon">🧪</span>
+          <span data-i18n="tabLab">Cell Lab</span>
+        </button>
+        <button class="mode-tab" data-mode="balance" role="tab" aria-selected="false">
+          <span class="tab-icon">⚖️</span>
+          <span data-i18n="tabBalance">Balance Electrons</span>
+        </button>
+        <button class="mode-tab" data-mode="quiz" role="tab" aria-selected="false">
+          <span class="tab-icon">💡</span>
+          <span data-i18n="tabQuiz">Quick Check</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language toggle">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="zh">繁中</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Encouraging Banner -->
+    <div class="encouragement-strip" id="encouragementStrip">
+      <span class="enc-sparkle">✨</span>
+      <span id="encouragementText">Welcome! Tap the electrodes or adjust concentration to discover what happens inside the cell.</span>
+    </div>
+
+    <main class="views-root">
+    <!-- MODE 1: INTERACTIVE ELECTROLYSIS CELL LAB -->
+    <section class="view-panel active" id="view-lab">
+      <div class="lab-grid">
+        <!-- Left/Top Controls & Presets -->
+        <section class="card controls-card">
+          <div class="card-header">
+            <h2 data-i18n="experimentSetup">Experiment Setup</h2>
+            <span class="pill-badge warm-pill" id="activeRuleBadge">ECS Rule</span>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="control-block">
+            <label class="block-label" data-i18n="quickPresets">Guided Scenarios</label>
+            <div class="preset-chips" id="presetChips"></div>
+          </div>
+
+          <!-- Custom Controls -->
+          <div class="control-row-grid">
+            <div class="control-block">
+              <label class="block-label" for="electrolyteSelect" data-i18n="electrolyteLabel">Electrolyte</label>
+              <select id="electrolyteSelect" class="touch-select">
+                <option value="nacl">NaCl(aq)</option>
+                <option value="cuso4">CuSO₄(aq)</option>
+                <option value="h2so4">H₂SO₄(aq)</option>
+                <option value="agno3">AgNO₃(aq)</option>
+                <option value="al2o3">Al₂O₃(l) — Molten</option>
+              </select>
+            </div>
+
+            <div class="control-block">
+              <label class="block-label" data-i18n="electrodeMaterialLabel">Electrode Material</label>
+              <div class="segmented-control" id="electrodeToggle">
+                <button class="seg-btn active" data-electrode="inert" data-i18n="electrodeInert">Graphite (Inert)</button>
+                <button class="seg-btn" data-electrode="copper" data-i18n="electrodeCopper">Copper (Active)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Concentration Slider -->
+          <div class="control-block" id="concentrationBlock">
+            <div class="slider-header">
+              <label class="block-label" for="concSlider" data-i18n="concentrationLabel">Electrolyte Concentration</label>
+              <span class="conc-readout" id="concReadout">Dilute (0.2 M)</span>
+            </div>
+            <input type="range" id="concSlider" class="touch-slider" min="0" max="100" value="20" />
+            <div class="slider-ticks">
+              <span data-i18n="diluteTick">Dilute</span>
+              <span data-i18n="moderateTick">Moderate</span>
+              <span data-i18n="concentratedTick">Concentrated</span>
+            </div>
+          </div>
+
+          <!-- Playback & View Options -->
+          <div class="playback-bar">
+            <button class="primary-btn" id="playPauseBtn">
+              <span id="playPauseIcon">⏸</span>
+              <span id="playPauseLabel" data-i18n="pauseBtn">Pause</span>
+            </button>
+            <button class="secondary-btn" id="resetCellBtn">
+              <span>↺</span>
+              <span data-i18n="resetBtn">Reset Cell</span>
+            </button>
+            <button class="secondary-btn toggle-chip active" id="indicatorToggleBtn" aria-pressed="true">
+              <span>🎨</span>
+              <span data-i18n="indicatorBtn">pH / Colour</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Centerpiece: Electrolytic Cell Canvas -->
+        <section class="card canvas-card">
+          <div class="canvas-topbar">
+            <div class="canvas-title-wrap">
+              <h2 id="cellCanvasTitle">Electrolytic Cell Simulation</h2>
+              <span class="tap-hint" data-i18n="tapHint">Tap Cathode (−), Anode (+), or Solution to zoom & inspect</span>
+            </div>
+            <div class="inspect-pills" id="inspectPills">
+              <button class="inspect-pill active" data-focus="all" data-i18n="focusOverview">Overview</button>
+              <button class="inspect-pill" data-focus="cathode" data-i18n="focusCathode">Cathode (−)</button>
+              <button class="inspect-pill" data-focus="anode" data-i18n="focusAnode">Anode (+)</button>
+            </div>
+          </div>
+
+          <div class="canvas-stage" id="cellCanvasWrap">
+            <canvas id="cellCanvas"></canvas>
+          </div>
+
+          <!-- Live Half-Equations & Stoichiometry Strip -->
+          <div class="equations-summary">
+            <div class="eq-box cathode-box">
+              <div class="eq-tag" data-i18n="cathodeTag">Cathode (−) · Reduction</div>
+              <div class="eq-formula" id="cathodeEqText">2H⁺(aq) + 2e⁻ → H₂(g)</div>
+              <div class="eq-obs" id="cathodeObsText">Colourless gas bubbles form</div>
+            </div>
+            <div class="eq-box anode-box">
+              <div class="eq-tag" data-i18n="anodeTag">Anode (+) · Oxidation</div>
+              <div class="eq-formula" id="anodeEqText">4OH⁻(aq) → O₂(g) + 2H₂O(l) + 4e⁻</div>
+              <div class="eq-obs" id="anodeObsText">Colourless gas bubbles form</div>
+            </div>
+            <div class="eq-box overall-box">
+              <div class="eq-tag">
+                <span data-i18n="overallTag">Balanced Overall Equation</span>
+                <button class="inline-link-btn" id="jumpToBalanceBtn" data-i18n="practiceBalancingBtn">Practice Balancing →</button>
+              </div>
+              <div class="eq-formula" id="overallEqText">2H₂O(l) → 2H₂(g) + O₂(g)</div>
+              <div class="eq-obs" id="overallObsText">Gas volume ratio H₂ : O₂ = 2 : 1</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right/Bottom: "Why Does This Happen?" Visual Reason Explorer + ECS Canvas -->
+        <section class="card reason-card">
+          <div class="card-header">
+            <h2 data-i18n="whyTitle">Why Does This Happen?</h2>
+            <span class="pill-badge sage-pill" id="dominantFactorTag">Electrochemical Series</span>
+          </div>
+
+          <div class="factor-cards" id="factorCards">
+            <div class="factor-pill" data-factor="ecs">
+              <div class="fp-icon">🪜</div>
+              <div class="fp-body">
+                <div class="fp-title" data-i18n="factorEcsTitle">1. Electrochemical Series</div>
+                <div class="fp-desc" id="ecsSummaryText">Lower ions discharge more easily.</div>
+              </div>
+            </div>
+            <div class="factor-pill" data-factor="conc">
+              <div class="fp-icon">🫧</div>
+              <div class="fp-body">
+                <div class="fp-title" data-i18n="factorConcTitle">2. Concentration Effect</div>
+                <div class="fp-desc" id="concSummaryText">High halide concentration favors Cl⁻/Br⁻/I⁻.</div>
+              </div>
+            </div>
+            <div class="factor-pill" data-factor="electrode">
+              <div class="fp-icon">🔩</div>
+              <div class="fp-body">
+                <div class="fp-title" data-i18n="factorElecTitle">3. Electrode Material</div>
+                <div class="fp-desc" id="electrodeSummaryText">Active metal anodes dissolve instead of anions.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive ECS Ladder Canvas -->
+          <div class="ecs-canvas-wrap">
+            <canvas id="ecsCanvas"></canvas>
+          </div>
+
+          <!-- Detailed Plain-Language Reason Narrative -->
+          <div class="reason-narrative" id="reasonNarrative">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- MODE 2: BALANCING ELECTROLYSIS WORKBENCH -->
+    <section class="view-panel" id="view-balance">
+      <div class="balance-layout">
+        <section class="card balance-selector-card">
+          <div class="card-header">
+            <h2 data-i18n="chooseReactionToBalance">Choose an Electrolysis Cell to Balance</h2>
+            <span class="pill-badge warm-pill" data-i18n="electronRuleBadge">Rule: e⁻ gained = e⁻ lost</span>
+          </div>
+          <div class="balance-presets" id="balancePresets"></div>
+        </section>
+
+        <section class="card balance-stage-card">
+          <div class="balance-header-row">
+            <div>
+              <h2 id="balanceScenarioTitle">Copper(II) Sulfate with Inert Electrodes</h2>
+              <p class="balance-subtitle" id="balanceScenarioHint" data-i18n="balanceHintDefault">
+                Adjust the multipliers so electrons gained at the cathode equal electrons lost at the anode!
+              </p>
+            </div>
+            <div class="balance-status-badge" id="balanceStatusBadge">
+              <span id="balanceStatusIcon">⚖️</span>
+              <span id="balanceStatusText">Adjust multipliers</span>
+            </div>
+          </div>
+
+          <!-- Interactive Multiplier Cards -->
+          <div class="multiplier-grid">
+            <div class="mult-panel cathode-mult">
+              <div class="mult-head">
+                <span class="mult-role" data-i18n="cathodeReductionLabel">Cathode (−) · Gains e⁻</span>
+                <span class="mult-e-count" id="cathodeEBadge">2 e⁻</span>
+              </div>
+              <div class="mult-eq-row">
+                <span class="mult-coeff" id="cathodeMultDisplay">1×</span>
+                <span class="mult-eq" id="balCathodeEq">Cu²⁺(aq) + 2e⁻ → Cu(s)</span>
+              </div>
+              <div class="stepper-controls">
+                <button class="stepper-btn" id="cathodeMinus" aria-label="Decrease cathode multiplier">−</button>
+                <span class="stepper-val" id="cathodeStepperVal">× 1</span>
+                <button class="stepper-btn" id="cathodePlus" aria-label="Increase cathode multiplier">+</button>
+              </div>
+            </div>
+
+            <div class="mult-panel anode-mult">
+              <div class="mult-head">
+                <span class="mult-role" data-i18n="anodeOxidationLabel">Anode (+) · Releases e⁻</span>
+                <span class="mult-e-count" id="anodeEBadge">4 e⁻</span>
+              </div>
+              <div class="mult-eq-row">
+                <span class="mult-coeff" id="anodeMultDisplay">1×</span>
+                <span class="mult-eq" id="balAnodeEq">4OH⁻(aq) → O₂(g) + 2H₂O(l) + 4e⁻</span>
+              </div>
+              <div class="stepper-controls">
+                <button class="stepper-btn" id="anodeMinus" aria-label="Decrease anode multiplier">−</button>
+                <span class="stepper-val" id="anodeStepperVal">× 1</span>
+                <button class="stepper-btn" id="anodePlus" aria-label="Increase anode multiplier">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Canvas Electron Balance Scale & Particle Stoichiometry -->
+          <div class="balance-canvas-wrap">
+            <canvas id="balanceCanvas"></canvas>
+          </div>
+
+          <!-- Step-by-step Derived Combined Equation -->
+          <div class="derived-equation-card" id="derivedEquationCard">
+            <div class="derived-step">
+              <span class="step-label" data-i18n="stepScaled">1. Scaled Half-Equations</span>
+              <div class="step-math" id="scaledMathText">—</div>
+            </div>
+            <div class="derived-step">
+              <span class="step-label" data-i18n="stepCancel">2. Cancel Electrons & Combine</span>
+              <div class="step-math" id="combinedMathText">—</div>
+            </div>
+            <div class="derived-step highlight-step">
+              <span class="step-label" data-i18n="stepFinal">3. Balanced Overall Equation & Ratio</span>
+              <div class="step-math final-math" id="finalBalancedText">—</div>
+              <div class="step-ratio" id="finalRatioText">—</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- MODE 3: LIGHTWEIGHT CONCEPT CHECK -->
+    <section class="view-panel" id="view-quiz">
+      <div class="quiz-shell">
+        <section class="card quiz-card">
+          <div class="card-header">
+            <div>
+              <h2 data-i18n="quizTitle">Concept Check-In</h2>
+              <p class="quiz-intro" data-i18n="quizIntro">A gentle check on discharge rules, concentration, electrode types, and electron balance.</p>
+            </div>
+            <span class="pill-badge warm-pill" id="quizProgressBadge">1 / 6</span>
+          </div>
+
+          <div class="quiz-question-box">
+            <div class="quiz-topic-tag" id="quizTopicTag">Electrochemical Series</div>
+            <h3 class="quiz-question-text" id="quizQuestionText">Question loading...</h3>
+            <div class="quiz-options" id="quizOptions"></div>
+          </div>
+
+          <div class="quiz-feedback" id="quizFeedback" hidden></div>
+
+          <div class="quiz-footer">
+            <button class="secondary-btn" id="quizHintBtn" data-i18n="showHintBtn">💡 Gentle Hint</button>
+            <div class="quiz-nav-btns">
+              <button class="secondary-btn" id="quizPrevBtn" data-i18n="prevBtn">← Previous</button>
+              <button class="primary-btn" id="quizNextBtn" data-i18n="nextBtn">Next →</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+    </main>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/chemistry.js"></script>
+  <script src="js/cellCanvas.js"></script>
+  <script src="js/ecsCanvas.js"></script>
+  <script src="js/balanceCanvas.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
